@@ -35,6 +35,25 @@ WORD GetMask(Opcode_t* opcode, char key)
 	return mask;
 }
 
+WORD ReadSplitMask(Instruction_t* instruction, WORD mask)
+{
+	WORD result = 0;
+	WORD maskIndex = 0;
+
+	for (size_t i = 0; i < sizeof(mask) * 8; i++)
+	{
+		if (!IS_BIT_SET(mask, i))
+			continue;
+
+		if (IS_BIT_SET(instruction->word, i))
+			SET_BIT(result, maskIndex);
+
+		maskIndex++;
+	}
+
+	return result;
+}
+
 const Opcode_t* GetOpcode(Instruction_t* instruction)
 {
 	for (size_t i = 0; i < ARRAY_SIZE(opcodeTable); i++)
@@ -51,65 +70,101 @@ const Opcode_t* GetOpcode(Instruction_t* instruction)
 	return NULL;
 }
 
-#define OPCODE_NAME_MAX_SIZE 8
-typedef struct OpcodeName_t 
+void PrintOpcodeName(const Opcode_t* opcode)
 {
-	size_t size;
-	char str[OPCODE_NAME_MAX_SIZE];
-}OpcodeName_t;
-
-void GetOpcodeName(const Opcode_t* opcode, OpcodeName_t* name)
-{
-	if (!opcode || !name)
-		return;
-
-	memset(name->str, NULL, OPCODE_NAME_MAX_SIZE);
-
-	for (size_t i = 0; i < OPCODE_NAME_MAX_SIZE - 1; i++)
+	for (size_t i = 0; i < strlen(opcode->syntax); i++)
 	{
-		char byte = (char)tolower((char)opcode->syntax[i]);
-		if (byte == ' ' || byte == '\0')
+		char c = opcode->syntax[i];
+		if (c == ' ')
 			break;
 
-		name->str[i] = byte;
+		printf("%c", (char)tolower((char)c));
 	}
-
-	name->size = strlen(name->str);
+	printf(" ");
 }
-//WORD GetOpcodeArg(Instruction_t* instruction, const Opcode_t* opcode, BYTE argIndex)
-//{
-//	if (!instruction || !opcode || argIndex >= MAX_ARGS)
-//		return NULL;
-//
-//	WORD result = NULL;
-//
-//	WORD bitMaskCount = NULL;
-//	for (size_t i = 0; i < (sizeof(result) * 8); i++)
-//	{
-//		WORD singleBitMask = CREATE_MASK(i);
-//		if (IS_MASK_SET(opcode->argMasks[argIndex], singleBitMask))
-//		{
-//			if (IS_MASK_SET(instruction->word, singleBitMask))
-//			{
-//				SET_BIT(result, bitMaskCount);
-//			}
-//			bitMaskCount++;
-//		}
-//	}
-//	return result;
-//}
+
+void PrintOpcodeArg(const Opcode_t* opcode, Instruction_t* instruction, const char* argStart)
+{
+	switch (argStart[0])
+	{
+	case 'A':
+		printf("0x%hhx", ReadSplitMask(instruction, GetMask(opcode, 'A')));
+		break;
+	case 'b':
+		printf("%hhu", ReadSplitMask(instruction, GetMask(opcode, 'b')));
+		break;
+	case 'R':
+		switch (argStart[1])
+		{
+		case 'r':
+			break;
+			printf("r%hhu", ReadSplitMask(instruction, GetMask(opcode, 'r')));
+		case 'd':
+			printf("r%hhu", ReadSplitMask(instruction, GetMask(opcode, 'd')));
+			break;
+
+		default:
+			printf("<FATAL ERROR> arg R extention not found %c\n", argStart[1]);
+			exit(EXIT_FAILURE);
+			break;
+		}
+		break;
+	case 'K':
+		printf("0x%hhx", ReadSplitMask(instruction, GetMask(opcode, 'K')));
+		break;
+	case 'k':
+		printf("0x%hx", ReadSplitMask(instruction, GetMask(opcode, 'k')));
+		break;
+	case 's':
+		printf("%hhu", ReadSplitMask(instruction, GetMask(opcode, 's')));
+		break;
+	case 'Z'://handle other case x,y,z + varients
+		printf("Z");
+		return;
+		break;
+
+		//handle case x, y, z + q and varients
+
+	default:
+		printf("<FATAL ERROR> arg id not found %c\n", argStart[0]);
+		exit(EXIT_FAILURE);
+		break;
+	}
+}
 
 void PrintOpcode(Instruction_t* instruction)
 {
 	const Opcode_t* opcode = GetOpcode(instruction);
 	if (!opcode)
 	{
-		printf("invalid opcode");
+		printf("???");
 		return;
 	}
 
-	OpcodeName_t name;
-	GetOpcodeName(opcode, &name);
-	printf("%s", name.str);
+	PrintOpcodeName(opcode);
+
+	if (!memcmp(opcode->operands, "None", 4))
+		return;
+
+	char* pSpace = strchr(opcode->syntax, ' ');
+	if (!pSpace)
+	{
+		printf("<FATAL ERROR> space char not found\n");
+		exit(EXIT_FAILURE);
+	}
+
+	PrintOpcodeArg(opcode, instruction, pSpace + 1);
+
+	char* pComma = strchr(opcode->syntax, ',');
+	if (pComma)
+	{
+		printf(", ");
+
+		pComma++;
+		if (*pComma == ' ')
+			pComma++;
+
+		PrintOpcodeArg(opcode, instruction, pComma);
+	}
 }
 

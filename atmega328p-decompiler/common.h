@@ -15,6 +15,8 @@ typedef unsigned short WORD;
 
 #define CREATE_MASK(bit) (1 << (bit))
 
+#define IS_BIT_SET(value, bit) (IS_MASK_SET(value, CREATE_MASK(bit)))
+
 #define SET_BIT(value, bit) ((value) |= CREATE_MASK(bit))
 
 #define ARRAY_SIZE(array) (sizeof(array) / sizeof(array[0]))

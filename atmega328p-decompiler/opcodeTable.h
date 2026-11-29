@@ -7,8 +7,6 @@ typedef struct Opcode_t
 	const char* opcode;
 }Opcode_t;
 
-//operand to key func
-
 Opcode_t opcodeTable[] = {
 	{ "ADC Rd,Rr", "0 ≤ d ≤ 31, 0 ≤ r ≤ 31", "0001 11rd dddd rrrr" },
 	{ "ADD Rd,Rr", "0 ≤ d ≤ 31, 0 ≤ r ≤ 31", "0000 11rd dddd rrrr" },
@@ -105,7 +103,7 @@ Opcode_t opcodeTable[] = {
 	{ "RCALL k", "-2K ≤ k < 2K", "1101 kkkk kkkk kkkk" },
 	{ "RET", "None", "1001 0101 0000 1000" },
 	{ "RETI", "None", "1001 0101 0001 1000" },
-	{ "RJMP", "k -2K ≤ k < 2K", "1100 kkkk kkkk kkkk" },
+	{ "RJMP k", "-2K ≤ k < 2K", "1100 kkkk kkkk kkkk" },
 	{ "ROL Rd", "0 ≤ d ≤ 31", "0001 11dd dddd dddd" },
 	{ "ROR Rd", "0 ≤ d ≤ 31", "1001 010d dddd 0111" },
 	{ "SBC Rd,Rr", "0 ≤ d ≤ 31, 0 ≤ r ≤ 31", "0000 10rd dddd rrrr" },
