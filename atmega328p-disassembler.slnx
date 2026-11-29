@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="atmega328p-decompiler/atmega328p-disassembler.vcxproj" Id="0436b7d3-7923-4231-8260-2e0da0eca259" />
+</Solution>
