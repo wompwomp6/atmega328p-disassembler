@@ -26,7 +26,11 @@ int main(int argc, char** argv)
 
 	iHex_t iHex = iHexOpen(file.data, file.size);
 	
-	PrintDisassembler(iHex.bytes, iHex.size);
+	PrintDisassembly(iHex.bytes, iHex.size);
+
+	printf("\ndisassembly done\n\n\npress end to close");
+
+	//while (!GetAsyncKeyState(VK_END)) { Sleep(100); }
 	
 	iHexClose(&iHex);
 	CloseFile(&file);

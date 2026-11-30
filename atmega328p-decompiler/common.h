@@ -21,6 +21,8 @@ typedef unsigned short WORD;
 
 #define ARRAY_SIZE(array) (sizeof(array) / sizeof(array[0]))
 
+#define StrCmp(str, subStr) (!memcmp(str, subStr, strlen(subStr)))
+
 BYTE aton8(const char* str)
 {
 	BYTE result = 0;

@@ -82,12 +82,14 @@ BYTE iHexPharseLine(BYTE* lineStart, iHexLine_t* iHexLine)
 	}
 	iHexLine->checkSum = atoh8(&rawLine->data[iHexLine->byteCount]);//get last byte of data for checksum
 
+#ifdef VALID_CHECKSUM
 	if (!IsCheckSumValid(iHexLine))
 	{
-		printf("checkSum Invalid For Address %p\n", iHexLine->address);
+		printf("<FATAL ERROR> checkSum Invalid For Address %p\n", iHexLine->address);
 		exit(EXIT_FAILURE);
 		return FALSE;
 	}
+#endif
 
 	return TRUE;
 }
