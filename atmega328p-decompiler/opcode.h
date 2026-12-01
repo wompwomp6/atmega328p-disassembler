@@ -113,11 +113,17 @@ void PrintXYZPtr(const Opcode_t* opcode, Instruction_t* instruction, const char*
 	}
 }
 
-static BYTE g_skipWord = FALSE;//little hack for 32 bits large instructions
+static BYTE g_bigInstruction = FALSE;//little hack for 32 bits large instructions
 
 void PrintOpcodeArg(const Opcode_t* opcode, Instruction_t* instruction, const char* argStart)
 {
-	if (ContainsXYZPointer(opcode) && strchr(argStart, ','))
+	if (ContainsXYZPointer(opcode) && 
+		argStart[0] == 'X' ||
+		argStart[1] == 'X' ||
+		argStart[0] == 'Y' ||
+		argStart[1] == 'Y' ||
+		argStart[0] == 'Z' ||
+		argStart[1] == 'Z')
 	{
 		PrintXYZPtr(opcode, instruction, argStart);
 		return;
@@ -149,7 +155,7 @@ void PrintOpcodeArg(const Opcode_t* opcode, Instruction_t* instruction, const ch
 
 	if (isLargeInstruction(opcode) && *argStart == 'k')
 	{
-		g_skipWord = TRUE;
+		g_bigInstruction = TRUE;
 
 		WORD addressLow = (instruction + 1)->word;
 		DWORD address = (result << 16) + addressLow;
@@ -195,6 +201,12 @@ void PrintOpcode(Instruction_t* instruction)
 	{
 		printf(".word "FORMAT_h16, instruction->word);
 		return;
+	}
+
+	if (isLargeInstruction(opcode))
+	{
+		Instruction_t* nextInstruction = instruction + 1;
+		printf("%02hhx %02hhx ", nextInstruction->low, nextInstruction->high);
 	}
 
 	PrintOpcodeName(opcode);

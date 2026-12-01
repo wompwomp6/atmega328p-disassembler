@@ -22,9 +22,9 @@ typedef struct Operand_t
 Operand_t operandTable[] = {
 	{ 'A', "A", FORMAT_h8 },//io address
 	{ 'b', "b", FORMAT_u8 },//bit pos(REG)
-	{ 'R', "dr", FORMAT_Reg8 },//registor
-	{ 'r', "r", FORMAT_Reg8 },//registor (custom cuz yea ...wha)
-	{ 'd', "d", FORMAT_Reg8 },//registor (custom cuz yea ...wha)
+	{ 'R', "dr", FORMAT_Reg8 },//register
+	{ 'r', "r", FORMAT_Reg8 },//register (custom cuz yea ...wha)
+	{ 'd', "d", FORMAT_Reg8 },//register (custom cuz yea ...wha)
 	{ 'K', "K", FORMAT_h8 },//const data
 	{ 'k', "k", FORMAT_h16 },//const address
 	{ 's', "s", FORMAT_u8 },//bit pos(SREG)

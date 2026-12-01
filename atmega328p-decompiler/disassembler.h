@@ -7,13 +7,13 @@ void PrintDisassembly(BYTE* bytes, size_t size)
 {
 	for (size_t i = 0; i < size; i += sizeof(Instruction_t))
 	{
-		if (g_skipWord)
+		Instruction_t* instruction = (Instruction_t*)PTR_ADD(bytes, i);
+
+		if (g_bigInstruction)
 		{
-			g_skipWord = FALSE;
+			g_bigInstruction = FALSE;
 			continue;
 		}
-
-		Instruction_t* instruction = (Instruction_t*)PTR_ADD(bytes, i);
 
 		printf("0x%04hx:  %02hhx %02hhx ", i, instruction->low, instruction->high);
 
