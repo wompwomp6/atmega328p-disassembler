@@ -64,6 +64,7 @@ File_t LoadFile(const char* filePath)
 	}
 
 	file.data = malloc(file.size);
+	memset(file.data, NULL, file.size);
 	if (!file.data)
 	{
 		CloseFile(&file);
